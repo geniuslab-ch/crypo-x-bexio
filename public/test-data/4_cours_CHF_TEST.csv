@@ -1,0 +1,11 @@
+asset,date,rate_chf,source,source_url
+BTC,2025-09-01,88000,TEST fictif - cours inventé pour essai,
+BTC,2025-12-31,90000,TEST fictif - cours inventé pour essai,
+ETH,2025-12-31,2800,TEST fictif - cours inventé pour essai,
+DOT,2025-03-04,4.20,TEST fictif - cours inventé pour essai,
+DOT,2025-04-04,3.90,TEST fictif - cours inventé pour essai,
+DOT,2025-12-31,3.10,TEST fictif - cours inventé pour essai,
+SOL,2025-12-31,160,TEST fictif - cours inventé pour essai,
+ICP,2025-12-31,6.50,TEST fictif - cours inventé pour essai,
+OGY,2025-12-31,0.0045,TEST fictif - cours inventé pour essai,
+ADA,2025-12-31,0.62,TEST fictif - cours inventé pour essai,
