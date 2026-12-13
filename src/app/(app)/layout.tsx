@@ -13,7 +13,7 @@ import { subscribeAction } from '@/app/actions';
 import { fill } from '@/i18n/ui';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { ctx, session } = await requireCtx();
+  const { ctx, session } = await requireCtx({ billing: false });
   const { t, locale } = await getI18n();
   const [[review], [toValidate], billing] = await Promise.all([
     ctx.db.select({ n: count() }).from(transactions).where(and(eq(transactions.orgId, ctx.orgId), eq(transactions.reviewStatus, 'needs_review'))),

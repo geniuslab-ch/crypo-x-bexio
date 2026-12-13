@@ -160,7 +160,7 @@ export async function logoutAction() {
 }
 
 export async function switchOrgAction(form: FormData) {
-  const { session } = await requireCtx();
+  const { session } = await requireCtx({ billing: false });
   await switchOrg(getDb(), session.sessionId, session.userId, String(form.get('orgId')));
   // Stay on the same section after switching client; detail pages (/x/<id>) belong to the previous client.
   const next = String(form.get('next') ?? '');
@@ -193,7 +193,7 @@ export async function createClientOrgAction(form: FormData) {
 // ---------- Billing (Stripe) ----------
 
 export async function subscribeAction() {
-  const { ctx, session } = await requireCtx();
+  const { ctx, session } = await requireCtx({ billing: false });
   let url: string;
   try {
     url = await startCheckout(ctx.db, ctx.userId, session.locale ?? 'fr');
@@ -204,7 +204,7 @@ export async function subscribeAction() {
 }
 
 export async function billingPortalAction() {
-  const { ctx } = await requireCtx();
+  const { ctx } = await requireCtx({ billing: false });
   let url: string;
   try {
     url = await portalUrl(ctx.db, ctx.userId);
@@ -215,7 +215,7 @@ export async function billingPortalAction() {
 }
 
 export async function setLocaleAction(form: FormData) {
-  const { ctx } = await requireCtx();
+  const { ctx } = await requireCtx({ billing: false });
   const locale = String(form.get('locale'));
   if (['fr', 'en', 'de', 'it'].includes(locale)) await ctx.db.update(users).set({ locale }).where(eq(users.id, ctx.userId));
   revalidatePath('/', 'layout');

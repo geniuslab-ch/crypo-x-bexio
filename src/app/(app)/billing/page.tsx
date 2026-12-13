@@ -15,7 +15,7 @@ const LIVE = new Set(['active', 'trialing', 'past_due']);
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
-  const { ctx } = await requireCtx();
+  const { ctx } = await requireCtx({ billing: false });
   const { t, locale, date } = await getI18n();
   const c = PRICING[locale];
   const [b, files] = await Promise.all([getBillingAccount(ctx.db, ctx.userId), billedFiles(ctx.db, ctx.userId)]);
