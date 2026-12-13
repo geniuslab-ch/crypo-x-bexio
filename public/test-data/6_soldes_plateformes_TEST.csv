@@ -1,0 +1,9 @@
+source,asset,date,balance,evidence
+Kraken,BTC,2025-12-31,0.029985,Relevé Kraken TEST 31.12.2025
+Kraken,CHF,2025-12-31,12359.96,Relevé Kraken TEST 31.12.2025
+Kraken,DOT,2025-12-31,504.33,Relevé Kraken TEST 31.12.2025
+Coinbase,ETH,2025-12-31,1.5045,Relevé Coinbase TEST 31.12.2025
+Coinbase,SOL,2025-12-31,20.15,Relevé Coinbase TEST 31.12.2025 (écart voulu)
+Crypto2Books CSV template,ICP,2025-12-31,313.2539,Wallet TEST 31.12.2025
+Crypto2Books CSV template,ADA,2025-12-31,6014.8,Wallet TEST 31.12.2025
+Crypto2Books CSV template,OGY,2025-12-31,300000,Wallet TEST 31.12.2025

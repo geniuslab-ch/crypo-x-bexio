@@ -1,0 +1,8 @@
+"Transactions"
+"User","Utilisateur Test","00000000-0000-0000-0000-000000000000"
+ID,Timestamp,Transaction Type,Asset,Quantity Transacted,Price Currency,Price at Transaction,Subtotal,Total (inclusive of fees and/or spread),Fees and/or Spread,Notes
+test-cb-1,2025-01-10 08:00:00 UTC,Buy,ETH,2,CHF,CHF3000.00,CHF6000.00,CHF6059.70,CHF59.70,Bought 2 ETH for CHF 6059.70
+test-cb-2,2025-03-12 08:00:00 UTC,Staking Income,ETH,0.0045,CHF,CHF2100.00,CHF9.45,CHF9.45,CHF0.00,
+test-cb-3,2025-05-20 08:00:00 UTC,Sell,ETH,0.5,CHF,CHF2300.00,CHF1150.00,CHF1138.50,CHF11.50,Sold 0.5 ETH for CHF 1138.50
+test-cb-4,2025-07-02 08:00:00 UTC,Buy,SOL,20,CHF,CHF130.00,CHF2600.00,CHF2625.80,CHF25.80,Bought 20 SOL for CHF 2625.80
+test-cb-5,2025-08-15 08:00:00 UTC,Staking Income,SOL,0.12,CHF,CHF150.00,CHF18.00,CHF18.00,CHF0.00,
