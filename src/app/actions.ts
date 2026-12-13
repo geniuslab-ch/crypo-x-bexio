@@ -28,6 +28,7 @@ import { importRates, importTaxValues, revalue } from '@/server/services/valuati
 import { isRateBasis, isValuationMethod } from '@/core/accounting/closing';
 import { deleteReportedBalance, importReportedBalances, saveReportedBalance, uniqueLabels } from '@/server/services/reconciliation';
 import { createPlatformRequest, platformRequestMail, platformRequestNotice, platformRequestRecipient } from '@/server/services/platformRequests';
+import { portalUrl, startCheckout, syncBilledFiles } from '@/server/services/billing';
 import { addOpeningBalances, closeYear, deleteOpeningBalance, parseOpeningCsv, reopenYear } from '@/server/services/closing';
 
 /** Error codes raised when the server cannot reach or log in to PostgreSQL (configuration problem, not user input). */
@@ -159,7 +160,7 @@ export async function logoutAction() {
 }
 
 export async function switchOrgAction(form: FormData) {
-  const { session } = await requireCtx();
+  const { session } = await requireCtx({ billing: false });
   await switchOrg(getDb(), session.sessionId, session.userId, String(form.get('orgId')));
   // Stay on the same section after switching client; detail pages (/x/<id>) belong to the previous client.
   const next = String(form.get('next') ?? '');
@@ -184,11 +185,37 @@ export async function createClientOrgAction(form: FormData) {
     await db.insert(accountingPolicies).values({ orgId: o!.id });
     await audit(db, { orgId: o!.id, actorUserId: ctx.userId, action: 'organization.created', entity: 'organization', entityId: o!.id, after: { name, kind, legalForm: columns.legalForm, taxStatus: columns.taxStatus } });
   });
+  // A new client file changes the monthly price: update the Stripe subscription after the response.
+  after(() => syncBilledFiles(ctx.db, ctx.userId).catch((e) => console.error('Stripe quantity sync', e)));
   back('/fiduciary', 'ok', 'client_created');
 }
 
+// ---------- Billing (Stripe) ----------
+
+export async function subscribeAction() {
+  const { ctx, session } = await requireCtx({ billing: false });
+  let url: string;
+  try {
+    url = await startCheckout(ctx.db, ctx.userId, session.locale ?? 'fr');
+  } catch (e) {
+    back('/billing', 'error', msg(e));
+  }
+  redirect(url);
+}
+
+export async function billingPortalAction() {
+  const { ctx } = await requireCtx({ billing: false });
+  let url: string;
+  try {
+    url = await portalUrl(ctx.db, ctx.userId);
+  } catch (e) {
+    back('/billing', 'error', msg(e));
+  }
+  redirect(url);
+}
+
 export async function setLocaleAction(form: FormData) {
-  const { ctx } = await requireCtx();
+  const { ctx } = await requireCtx({ billing: false });
   const locale = String(form.get('locale'));
   if (['fr', 'en', 'de', 'it'].includes(locale)) await ctx.db.update(users).set({ locale }).where(eq(users.id, ctx.userId));
   revalidatePath('/', 'layout');

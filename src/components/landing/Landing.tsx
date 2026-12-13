@@ -2,37 +2,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Locale } from '@/i18n/dictionaries';
 import { LANDING, LANDING_SOURCES, LOCALE_NAMES } from '@/i18n/landing';
+import { PRICING } from '@/i18n/pricing';
 import './landing.css';
 
 /** Public marketing page, one per language (/, /fr, /de, /it, /en). */
 export function Landing({ locale, loggedIn }: { locale: Locale; loggedIn: boolean }) {
   const c = LANDING[locale];
-  const year = new Date().getFullYear();
   // Auth pages read the language from the cookie: go through /api/locale so /de opens the German form.
   const via = (path: string) => `/api/locale?l=${locale}&next=${path}`;
   const start = loggedIn ? '/dashboard' : via('/register');
   const startLabel = loggedIn ? c.nav.open : c.hero.cta;
   return (
     <div className="lp" lang={locale}>
-      <header className="lp-nav">
-        <div className="lp-wrap lp-nav-in">
-          <Link href={`/${locale}`} className="lp-brand" aria-label="Crypto2Books">
-            <Image src="/brand/crypto2books-mark.png" alt="" width={36} height={36} priority />
-            <span>Crypto<b>2</b>Books</span>
-          </Link>
-          <nav className="lp-links" aria-label="Navigation">
-            <a href="#features">{c.nav.features}</a>
-            <a href="#fiduciaries">{c.nav.fiduciaries}</a>
-            <a href="#how">{c.nav.how}</a>
-            <a href="#faq">{c.nav.faq}</a>
-          </nav>
-          <div className="lp-nav-right">
-            <LangSwitch locale={locale} />
-            {loggedIn ? null : <Link href={via('/login')} className="lp-link-login">{c.nav.login}</Link>}
-            <Link href={start} className="lp-btn lp-btn-gold lp-btn-sm">{loggedIn ? c.nav.open : c.nav.trial}</Link>
-          </div>
-        </div>
-      </header>
+      <LandingHeader locale={locale} loggedIn={loggedIn} />
 
       <section className="lp-hero">
         <div className="lp-wrap lp-hero-in">
@@ -155,29 +137,68 @@ export function Landing({ locale, loggedIn }: { locale: Locale; loggedIn: boolea
         </div>
       </section>
 
-      <footer className="lp-footer">
-        <div className="lp-wrap lp-footer-in">
-          <div className="lp-brand"><Image src="/brand/crypto2books-mark.png" alt="" width={28} height={28} /><span>Crypto<b>2</b>Books</span></div>
-          <p className="lp-disclaimer">{c.footer.disclaimer}</p>
-          <div className="lp-footer-row">
-            <span>© {year} Crypto2Books. {c.footer.rights}</span>
-            <LangSwitch locale={locale} />
-            <Link href={via('/login')}>{c.footer.login}</Link>
-          </div>
-        </div>
-      </footer>
+      <LandingFooter locale={locale} />
     </div>
   );
 }
 
-function LangSwitch({ locale }: { locale: Locale }) {
+/** `path` keeps the visitor on the same page (e.g. /pricing) when switching language. */
+function LangSwitch({ locale, path = '' }: { locale: Locale; path?: string }) {
   return (
     <span className="lp-lang">
       {(['fr', 'de', 'it', 'en'] as const).map((l) => (
-        <a key={l} href={`/api/locale?l=${l}&next=/${l}`} hrefLang={l} lang={l} title={LOCALE_NAMES[l]} aria-current={l === locale ? 'true' : undefined} className={l === locale ? 'on' : ''}>
+        <a key={l} href={`/api/locale?l=${l}&next=/${l}${path}`} hrefLang={l} lang={l} title={LOCALE_NAMES[l]} aria-current={l === locale ? 'true' : undefined} className={l === locale ? 'on' : ''}>
           {l.toUpperCase()}
         </a>
       ))}
     </span>
+  );
+}
+
+/** Top bar shared by the landing and pricing pages. */
+export function LandingHeader({ locale, loggedIn, path = '' }: { locale: Locale; loggedIn: boolean; path?: string }) {
+  const c = LANDING[locale];
+  const via = (path: string) => `/api/locale?l=${locale}&next=${path}`;
+  const start = loggedIn ? '/dashboard' : via('/register');
+  return (
+    <header className="lp-nav">
+      <div className="lp-wrap lp-nav-in">
+        <Link href={`/${locale}`} className="lp-brand" aria-label="Crypto2Books">
+          <Image src="/brand/crypto2books-mark.png" alt="" width={36} height={36} priority />
+          <span>Crypto<b>2</b>Books</span>
+        </Link>
+        <nav className="lp-links" aria-label="Navigation">
+          <a href={`/${locale}#features`}>{c.nav.features}</a>
+          <a href={`/${locale}#fiduciaries`}>{c.nav.fiduciaries}</a>
+          <a href={`/${locale}#how`}>{c.nav.how}</a>
+          <a href={`/${locale}#faq`}>{c.nav.faq}</a>
+          <Link href={`/${locale}/pricing`}>{PRICING[locale].nav}</Link>
+        </nav>
+        <div className="lp-nav-right">
+          <LangSwitch locale={locale} path={path} />
+          {loggedIn ? null : <Link href={via('/login')} className="lp-link-login">{c.nav.login}</Link>}
+          <Link href={start} className="lp-btn lp-btn-gold lp-btn-sm">{loggedIn ? c.nav.open : c.nav.trial}</Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function LandingFooter({ locale, path = '' }: { locale: Locale; path?: string }) {
+  const c = LANDING[locale];
+  const year = new Date().getFullYear();
+  const via = (path: string) => `/api/locale?l=${locale}&next=${path}`;
+  return (
+    <footer className="lp-footer">
+      <div className="lp-wrap lp-footer-in">
+        <div className="lp-brand"><Image src="/brand/crypto2books-mark.png" alt="" width={28} height={28} /><span>Crypto<b>2</b>Books</span></div>
+        <p className="lp-disclaimer">{c.footer.disclaimer}</p>
+        <div className="lp-footer-row">
+          <span>© {year} Crypto2Books. {c.footer.rights}</span>
+          <LangSwitch locale={locale} path={path} />
+          <Link href={via('/login')}>{c.footer.login}</Link>
+        </div>
+      </div>
+    </footer>
   );
 }
