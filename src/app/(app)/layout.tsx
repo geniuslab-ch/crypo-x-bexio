@@ -8,13 +8,17 @@ import { NavLinks } from '@/components/NavLinks';
 import { getI18n } from '@/i18n/server';
 import { requireCtx } from '@/server/auth/next';
 import { journalEntries, transactions } from '@/server/db/schema';
+import { billingBanner } from '@/server/services/billing';
+import { subscribeAction } from '@/app/actions';
+import { fill } from '@/i18n/ui';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { ctx, session } = await requireCtx();
   const { t, locale } = await getI18n();
-  const [[review], [toValidate]] = await Promise.all([
+  const [[review], [toValidate], billing] = await Promise.all([
     ctx.db.select({ n: count() }).from(transactions).where(and(eq(transactions.orgId, ctx.orgId), eq(transactions.reviewStatus, 'needs_review'))),
     ctx.db.select({ n: count() }).from(journalEntries).where(and(eq(journalEntries.orgId, ctx.orgId), inArray(journalEntries.status, ['draft', 'sync_failed']))),
+    billingBanner(ctx.db, ctx.userId, ctx.orgId),
   ]);
   const items = [
     { href: '/dashboard', label: t('nav.dashboard') },
@@ -28,6 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: '/reports', label: t('nav.reports') },
     { href: '/fiduciary', label: t('nav.fiduciary') },
     { href: '/settings', label: t('nav.settings') },
+    { href: '/billing', label: t('nav.billing') },
   ];
   return (
     <div className="shell">
@@ -56,7 +61,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             labels={{ client: t('client.label'), search: t('client.search'), none: t('client.none'), add: t('client.add') }}
           />
         </div>
-        {children}
+        {billing.kind === 'trial' && billing.open ? (
+          <Link href="/billing" className="alert alert-info billing-banner">{fill(t('bill.banner'), { n: billing.daysLeft })} → {t('bill.subscribe')}</Link>
+        ) : null}
+        {billing.kind === 'ended' && billing.open ? (
+          <Link href="/billing" className="alert alert-warn billing-banner">{t('bill.bannerEnded')} → {t('bill.subscribe')}</Link>
+        ) : null}
+        {billing.open ? children : (
+          <div className="card stack paywall">
+            <h1>{t('bill.paywallTitle')}</h1>
+            <p>{t('bill.paywallText')}</p>
+            <form action={subscribeAction}><button className="btn btn-primary" type="submit">{t('bill.subscribe')}</button></form>
+            <p className="small muted">{t('bill.paywallOther')} <Link href="/pricing">{t('bill.publicPage')}</Link></p>
+          </div>
+        )}
       </main>
     </div>
   );

@@ -2,6 +2,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { LEGAL_FORMS } from '@/core/legalForms';
+import { TRIAL_DAYS } from '@/core/pricing';
 import { audit } from '../audit';
 import { AppError, type Role } from '../context';
 import { hashToken, randomToken } from '../crypto';
@@ -11,7 +12,6 @@ import { accountingPolicies, memberships, organizations, passwordResets, session
 
 const SESSION_DAYS = 14;
 const RESET_MINUTES = 60;
-const TRIAL_DAYS = Number(process.env.TRIAL_DAYS ?? 30);
 
 export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),

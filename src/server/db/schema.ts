@@ -458,3 +458,28 @@ export const subscriptions = pgTable('subscriptions', {
   trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }),
   createdAt: createdAt(),
 }, (t) => [uniqueIndex('subscriptions_org_uq').on(t.orgId)]);
+
+/**
+ * Stripe billing, per paying user (the person who manages the client files). The monthly price depends on how many
+ * client files that user owns or manages as fiduciary (see src/core/pricing.ts). Stripe stays the source of truth for
+ * payments: this row is a copy kept up to date by the webhook (/api/stripe/webhook).
+ */
+export const billingAccounts = pgTable('billing_accounts', {
+  id: id(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  /** End of the free trial (no card). */
+  trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }).notNull(),
+  stripeCustomerId: text('stripe_customer_id'),
+  stripeSubscriptionId: text('stripe_subscription_id'),
+  /** none (never subscribed) | Stripe subscription status: trialing, active, past_due, canceled, unpaid, incomplete, … */
+  status: text('status').notNull().default('none'),
+  /** Client files billed on the Stripe subscription. */
+  quantity: integer('quantity'),
+  currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }),
+  cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex('billing_accounts_user_uq').on(t.userId),
+  uniqueIndex('billing_accounts_customer_uq').on(t.stripeCustomerId),
+]);

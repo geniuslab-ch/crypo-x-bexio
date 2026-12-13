@@ -223,3 +223,7 @@ pre.evidence { background: #faf9f6; border: 1px solid var(--line); border-radius
 @media (prefers-reduced-motion: reduce) { .row-added > td { animation: none; } }
 .row-add > td { background: #fafaf7; border-top: 1px dashed var(--gold); border-bottom: 1px dashed var(--gold); }
 .row-add input::placeholder { text-transform: none; }
+
+/* Billing: trial banner and paywall (src/app/(app)/layout.tsx) */
+.billing-banner { display: block; margin-bottom: 16px; text-decoration: none; font-weight: 600; }
+.paywall { max-width: 640px; }
