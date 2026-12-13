@@ -27,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: '/bexio', label: t('nav.bexio') },
     { href: '/reports', label: t('nav.reports') },
     { href: '/fiduciary', label: t('nav.fiduciary') },
+    { href: '/training', label: t('nav.training') },
     { href: '/settings', label: t('nav.settings') },
   ];
   return (

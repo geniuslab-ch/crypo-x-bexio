@@ -1,0 +1,9 @@
+date,type,in_asset,in_quantity,out_asset,out_quantity,fee_asset,fee_quantity,external_id,tx_hash,chf_value,note
+2025-01-15T10:00:00Z,buy,ICP,400,CHF,3200,CHF,8,test-gen-001,,3200,TEST fictif - achat ICP
+2025-01-20T11:00:00Z,buy,OGY,500000,CHF,2500,CHF,5,test-gen-002,,2500,TEST fictif - achat OGY
+2025-02-01T09:00:00Z,buy,ADA,5000,CHF,4000,CHF,10,test-gen-003,,4000,TEST fictif - achat ADA
+2025-03-31T00:00:00Z,staking_reward,ICP,3.25,,,,,test-gen-004,,24.70,TEST fictif - maturite NNS
+2025-04-10T00:00:00Z,staking_reward,ADA,14.8,,,,,test-gen-005,,9.62,TEST fictif - delegation Cardano
+2025-05-05T15:30:00Z,swap,ADA,1000,ICP,90,ICP,0.0001,test-gen-006,,640,TEST fictif - echange ICP contre ADA
+2025-06-30T00:00:00Z,staking_reward,ICP,0.004,,,,,test-gen-007,,0.03,TEST fictif - petite recompense (test des arrondis)
+2025-10-01T08:00:00Z,sell,CHF,1300,OGY,200000,CHF,3,test-gen-008,,1300,TEST fictif - vente OGY
