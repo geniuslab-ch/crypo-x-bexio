@@ -1,9 +1,10 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { and, eq } from 'drizzle-orm';
+import { sha256 } from '@/core/fingerprint';
 import { BOOKABLE_CLASSIFICATIONS, type Classification } from '@/core/types';
 import { AppError, assertCanWrite, type Ctx } from '../context';
-import { sources } from '../db/schema';
+import { bexioConnections, importBatches, sources } from '../db/schema';
 import { reclassify, setManualClassification } from './classification';
 import { createSource, importFile } from './imports';
 import { loadTransactions } from './transactions';
@@ -23,8 +24,27 @@ const ALLOWED_LABELS = new Set([...TRAINING_SOURCES.map((s) => `${s.provider}|${
 const RATES_FILE = '4_cours_CHF_TEST.csv';
 
 /** The fictitious files are served from public/test-data (traced into the server bundle in next.config.ts). */
+const TEST_DIR = path.join(process.cwd(), 'public', 'test-data');
 function readTestFile(name: string): Promise<string> {
-  return readFile(path.join(process.cwd(), 'public', 'test-data', name), 'utf8');
+  return readFile(path.join(TEST_DIR, name), 'utf8');
+}
+
+/**
+ * A file counts as a test file only if everything in it comes from the training tab: no bexio connection, only the
+ * training source names, and every import batch is one of the bundled fictitious files (same content hash). Source
+ * names alone could match a real client's "Kraken"; an API sync or a real export never has a test file's hash.
+ */
+async function assertTestFile(ctx: Ctx): Promise<void> {
+  const refuse = () => { throw new AppError('conflict', 'training_not_test_file'); };
+  const [bexio] = await ctx.db.select({ id: bexioConnections.id }).from(bexioConnections).where(eq(bexioConnections.orgId, ctx.orgId));
+  if (bexio) refuse();
+  const existing = await ctx.db.select({ provider: sources.provider, label: sources.label }).from(sources).where(eq(sources.orgId, ctx.orgId));
+  if (existing.some((s) => !ALLOWED_LABELS.has(`${s.provider}|${s.label}`))) refuse();
+  const batches = await ctx.db.select({ sha: importBatches.fileSha256 }).from(importBatches).where(eq(importBatches.orgId, ctx.orgId));
+  if (batches.length === 0) return;
+  const names = (await readdir(TEST_DIR)).filter((f) => f.endsWith('.csv'));
+  const known = new Set(await Promise.all(names.map(async (f) => sha256(await readTestFile(f)))));
+  if (batches.some((b) => !known.has(b.sha))) refuse();
 }
 
 export interface PrepareResult {
@@ -41,12 +61,11 @@ export interface PrepareResult {
  * so a person can click as often as they like. Step 6 and 9 also need the decision of step 5: when it is still
  * open, the suggested classification is confirmed so the calculation can run.
  *
- * Refused in a file that holds any other source, so fictitious data never lands in a real client's file.
+ * Refused unless the open file is a test file (see assertTestFile), so fictitious data never lands in a real client's file.
  */
 export async function prepareTrainingStep(ctx: Ctx, step: PreparableStep): Promise<PrepareResult> {
   assertCanWrite(ctx);
-  const existing = await ctx.db.select().from(sources).where(eq(sources.orgId, ctx.orgId));
-  if (existing.some((s) => !ALLOWED_LABELS.has(`${s.provider}|${s.label}`))) throw new AppError('conflict', 'training_not_test_file');
+  await assertTestFile(ctx);
 
   let imported = 0;
   const trainingSourceIds: string[] = [];
@@ -68,9 +87,10 @@ export async function prepareTrainingStep(ctx: Ctx, step: PreparableStep): Promi
 
   let confirmed = 0;
   if (step !== 5) {
-    const ids = new Set(trainingSourceIds);
-    const pending = (await loadTransactions(ctx)).filter((l) => ids.has(l.tx.sourceId) && l.tx.reviewStatus === 'needs_review'
-      && !l.tx.manualClassification && BOOKABLE_CLASSIFICATIONS.has(l.tx.classification as Classification));
+    // Only the decision of step 5 (the Kraken BTC withdrawal); any other open decision stays with the person.
+    const krakenId = trainingSourceIds[0];
+    const pending = (await loadTransactions(ctx)).filter((l) => l.tx.sourceId === krakenId && l.tx.rawType === 'withdrawal'
+      && l.tx.reviewStatus === 'needs_review' && !l.tx.manualClassification && BOOKABLE_CLASSIFICATIONS.has(l.tx.classification as Classification));
     for (const l of pending) {
       await setManualClassification(ctx, l.tx.id, l.tx.classification as Classification, false);
       confirmed++;

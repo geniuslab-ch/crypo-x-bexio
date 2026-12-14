@@ -84,7 +84,7 @@ const MESSAGES: Record<string, string> = {
   training_ready_5_decided: 'Le retrait BTC de Kraken est déjà décidé dans ce dossier. Pour refaire l’exercice, ouvrez la transaction depuis « Transactions » et changez sa classification, ou utilisez un nouveau dossier d’essai.',
   training_ready_6: 'Exercice prêt : cliquez sur « Lancer le calcul », contrôlez les écritures, puis « Valider la sélection ».',
   training_ready_9: 'Exercice prêt : contrôlez l’aperçu de clôture 2025. S’il manque des écritures, lancez d’abord le calcul dans Comptabilité.',
-  training_not_test_file: 'Ce dossier contient d’autres sources que celles de l’entraînement : ouvrez ou créez un dossier d’essai (« Nouveau client ») avant de préparer un exercice.',
+  training_not_test_file: 'Ce dossier n’est pas un dossier d’essai (autres données que celles de l’entraînement, ou relié à bexio) : ouvrez ou créez un dossier d’essai (« Nouveau client ») avant de préparer un exercice.',
 };
 
 const LABELS: Record<string, string> = {

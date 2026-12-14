@@ -3,7 +3,7 @@ import { registerUser } from '@/server/auth/service';
 import type { Ctx } from '@/server/context';
 import { closeDb, type DB } from '@/server/db';
 import { runCalculation } from '@/server/services/calculation';
-import { createSource } from '@/server/services/imports';
+import { createSource, importFile } from '@/server/services/imports';
 import { prepareTrainingStep } from '@/server/services/training';
 import { loadTransactions } from '@/server/services/transactions';
 import { resetDatabase } from './helpers';
@@ -45,6 +45,16 @@ describe('training steps without a file', () => {
     expect((await loadTransactions(ctx)).filter((l) => l.tx.reviewStatus === 'needs_review')).toHaveLength(0);
     const run = await runCalculation(ctx);
     expect(run).toMatchObject({ status: 'complete', issues: [] });
+  });
+
+  it('is refused when a source named like a training one holds real data', async () => {
+    const b = await registerUser(db, { email: 'real2@example.test', password: 'correct horse battery', name: 'R2', orgName: 'Client 2 SA', orgKind: 'company', canton: 'VD' });
+    const c: Ctx = { db, userId: b.userId, orgId: b.orgId, role: 'owner' };
+    const sourceId = await createSource(c, { provider: 'kraken', label: 'Kraken', kind: 'exchange' });
+    const real = '"txid","refid","time","type","subtype","aclass","asset","wallet","amount","fee","balance"\n"LREAL1","QREAL1","2025-02-01 09:00:00","deposit","","currency","ZCHF","spot / main","500.0000","0.0000","500.0000"\n';
+    await importFile(c, { sourceId, fileName: 'ledgers.csv', content: real });
+    await expect(prepareTrainingStep(c, 5)).rejects.toThrow('training_not_test_file');
+    expect(await loadTransactions(c)).toHaveLength(1);
   });
 
   it('is refused in a file that holds other sources', async () => {
