@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['@node-rs/argon2', 'pg', 'exceljs'],
+  // The training tab imports the fictitious files of public/test-data on the server.
+  outputFileTracingIncludes: { '/training': ['./public/test-data/*.csv'] },
   experimental: { serverActions: { bodySizeLimit: '12mb' } },
   async headers() {
     return [{

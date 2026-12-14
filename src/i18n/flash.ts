@@ -4,6 +4,11 @@
  */
 export const FLASH_MESSAGES: Record<string, Record<string, string>> = {
   de: {
+    training_ready_5: 'Übung bereit: 20 Vorgänge sind automatisch eingeordnet, 1 wartet auf Ihre Entscheidung. Bestätigen Sie unten die BTC-Auszahlung von Kraken (Auszahlung oder Übertrag auf Ihr Wallet).',
+    training_ready_5_decided: 'Die BTC-Auszahlung von Kraken ist in diesem Mandat bereits entschieden. Um die Übung zu wiederholen, öffnen Sie die Transaktion unter «Transaktionen» und ändern Sie ihre Einordnung, oder verwenden Sie ein neues Testmandat.',
+    training_ready_6: 'Übung bereit: Klicken Sie auf «Berechnung starten», prüfen Sie die Buchungen und dann «Auswahl genehmigen».',
+    training_ready_9: 'Übung bereit: Prüfen Sie die Abschlussvorschau 2025. Fehlen Buchungen, starten Sie zuerst die Berechnung in der Buchhaltung.',
+    training_not_test_file: 'Dieses Mandat ist kein Testmandat (andere Daten als die der Übung oder mit bexio verbunden): Öffnen oder erstellen Sie ein Testmandat («Neuer Mandant»), bevor Sie eine Übung vorbereiten.',
     reset_link_sent: 'Falls ein Konto mit dieser E-Mail besteht, wurde soeben ein Link gesendet. Prüfen Sie auch den Spam-Ordner.',
     reset_link_invalid: 'Dieser Link ist nicht mehr gültig: Er wurde bereits verwendet oder ist abgelaufen. Fordern Sie einen neuen an.',
     password_reset_done: 'Passwort geändert. Melden Sie sich mit dem neuen Passwort an.',
@@ -85,6 +90,11 @@ export const FLASH_MESSAGES: Record<string, Record<string, string>> = {
     opening_deleted: 'Eröffnungssaldo gelöscht.',
   },
   it: {
+    training_ready_5: 'Esercizio pronto: 20 operazioni sono classificate da sole, 1 attende la sua decisione. Confermi qui sotto il prelievo BTC da Kraken (prelievo o trasferimento verso il suo wallet).',
+    training_ready_5_decided: 'Il prelievo BTC da Kraken è già deciso in questo dossier. Per rifare l’esercizio, apra la transazione da «Transazioni» e ne cambi la classificazione, oppure usi un nuovo dossier di prova.',
+    training_ready_6: 'Esercizio pronto: clicchi su «Avvia il calcolo», controlli le registrazioni, poi «Convalida la selezione».',
+    training_ready_9: 'Esercizio pronto: controlli l’anteprima di chiusura 2025. Se mancano registrazioni, avvii prima il calcolo in Contabilità.',
+    training_not_test_file: 'Questo dossier non è un dossier di prova (dati diversi da quelli dell’esercitazione o collegato a bexio): apra o crei un dossier di prova («Nuovo cliente») prima di preparare un esercizio.',
     reset_link_sent: 'Se esiste un account con questa e-mail, è appena stato inviato un link. Controllate anche la posta indesiderata.',
     reset_link_invalid: 'Questo link non è più valido: è già stato usato o è scaduto. Richiedetene uno nuovo.',
     password_reset_done: 'Password modificata. Accedete con la nuova password.',
@@ -166,6 +176,11 @@ export const FLASH_MESSAGES: Record<string, Record<string, string>> = {
     opening_deleted: 'Saldo d’apertura eliminato.',
   },
   en: {
+    training_ready_5: 'Exercise ready: 20 transactions are classified automatically, 1 awaits your decision. Confirm the Kraken BTC withdrawal below (withdrawal, or transfer to your wallet).',
+    training_ready_5_decided: 'The Kraken BTC withdrawal is already decided in this file. To redo the exercise, open the transaction from “Transactions” and change its classification, or use a new test file.',
+    training_ready_6: 'Exercise ready: click “Run calculation”, check the entries, then “Validate selection”.',
+    training_ready_9: 'Exercise ready: check the 2025 closing preview. If entries are missing, run the calculation in Accounting first.',
+    training_not_test_file: 'This is not a test file (data other than the training data, or connected to bexio): open or create a test file (“New client”) before preparing an exercise.',
     reset_link_sent: 'If an account exists with this e-mail, a link has just been sent to it. Check your spam folder too.',
     reset_link_invalid: 'This link is no longer valid: it has already been used or has expired. Request a new one.',
     password_reset_done: 'Password changed. Sign in with your new password.',

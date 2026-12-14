@@ -28,6 +28,7 @@ import { importRates, importTaxValues, revalue } from '@/server/services/valuati
 import { isRateBasis, isValuationMethod } from '@/core/accounting/closing';
 import { deleteReportedBalance, importReportedBalances, saveReportedBalance, uniqueLabels } from '@/server/services/reconciliation';
 import { createPlatformRequest, platformRequestMail, platformRequestNotice, platformRequestRecipient } from '@/server/services/platformRequests';
+import { PREPARABLE_STEPS, prepareTrainingStep, type PreparableStep } from '@/server/services/training';
 import { portalUrl, startCheckout, syncBilledFiles } from '@/server/services/billing';
 import { addOpeningBalances, closeYear, deleteOpeningBalance, parseOpeningCsv, reopenYear } from '@/server/services/closing';
 
@@ -322,6 +323,27 @@ export async function confirmClassificationsAction(form: FormData) {
   }
   revalidatePath('/', 'layout');
   back('/review', 'ok', `confirmed:${loaded.length}`);
+}
+
+// ---------- Training ----------
+
+/** Where each training step without a file is practised, once its situation is prepared. */
+const TRAINING_TARGET: Record<PreparableStep, string> = { 5: '/review', 6: '/accounting', 9: '/closing?preview=1&year=2025' };
+
+export async function prepareTrainingAction(form: FormData) {
+  const { ctx } = await requireCtx();
+  const step = Number(form.get('step')) as PreparableStep;
+  if (!PREPARABLE_STEPS.includes(step)) back('/training', 'error', 'invalid_input');
+  let text = '';
+  try {
+    const r = await prepareTrainingStep(ctx, step);
+    const counts = [['imported', r.imported], ['rates_inserted', r.rates], ['confirmed', r.confirmed]].filter(([, n]) => n);
+    text = [step === 5 && r.pending === 0 ? 'training_ready_5_decided' : `training_ready_${step}`, ...counts.map(([k, n]) => `${k}:${n}`)].join('|');
+  } catch (e) {
+    back('/training', 'error', msg(e));
+  }
+  revalidatePath('/', 'layout');
+  back(TRAINING_TARGET[step], 'ok', text);
 }
 
 // ---------- Accounting ----------
